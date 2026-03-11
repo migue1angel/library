@@ -1,52 +1,45 @@
 <?php
 
 /** @var yii\web\View $this */
+/** @var common\models\Book[] $latestBooks */
 
-$this->title = 'My Yii Application';
+use yii\bootstrap5\Html;
+
+$this->title = 'Library Store';
 ?>
 <div class="site-index">
-    <div class="p-5 mb-4 bg-transparent rounded-3">
-        <div class="container-fluid py-5 text-center">
-            <h1 class="display-4">Congratulations!</h1>
-            <p class="fs-5 fw-light">You have successfully created your Yii-powered application.</p>
-            <p><a class="btn btn-lg btn-success" href="https://www.yiiframework.com">Get started with Yii</a></p>
+    <div class="p-5 mb-4 bg-light rounded-3">
+        <div class="container-fluid py-4">
+            <h1 class="display-6">Find your next favorite book</h1>
+            <p class="lead">Discover curated titles, manage your cart, and review what you read.</p>
+            <?= Html::a('Browse Catalog', ['/catalog/index'], ['class' => 'btn btn-primary btn-lg']) ?>
         </div>
     </div>
 
     <div class="body-content">
-
-        <div class="row">
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="https://www.yiiframework.com/doc/">Yii Documentation &raquo;</a></p>
-            </div>
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="https://www.yiiframework.com/forum/">Yii Forum &raquo;</a></p>
-            </div>
-            <div class="col-lg-4">
-                <h2>Heading</h2>
-
-                <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et
-                    dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
-                    ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu
-                    fugiat nulla pariatur.</p>
-
-                <p><a class="btn btn-outline-secondary" href="https://www.yiiframework.com/extensions/">Yii Extensions &raquo;</a></p>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4">Latest arrivals</h2>
+            <?= Html::a('View all', ['/catalog/index'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
         </div>
-
+        <div class="row g-4">
+            <?php if (empty($latestBooks)): ?>
+                <div class="col-12 text-muted">No books available yet.</div>
+            <?php else: ?>
+                <?php foreach ($latestBooks as $book): ?>
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title mb-1"><?= Html::encode($book->title) ?></h5>
+                                <div class="text-muted small mb-2"><?= Html::encode($book->author->name ?? 'Unknown') ?></div>
+                                <div class="fw-bold">$<?= number_format($book->price, 2) ?></div>
+                            </div>
+                            <div class="card-footer bg-white border-0">
+                                <?= Html::a('Details', ['/catalog/view', 'id' => $book->id], ['class' => 'btn btn-outline-primary btn-sm']) ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
     </div>
 </div>

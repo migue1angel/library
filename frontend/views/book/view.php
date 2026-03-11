@@ -31,7 +31,19 @@ $this->title = $model->title;
         'attributes' => [
             'id',
             'title',
-            'author',
+            'isbn',
+            [
+                'label' => 'Author',
+                'value' => $model->author->name ?? '',
+            ],
+            [
+                'label' => 'Category',
+                'value' => $model->category->name ?? '',
+            ],
+            'price:currency',
+            'stock',
+            'cover_image',
+            'description:ntext',
             'published_at:date',
             [
                 'attribute' => 'status',

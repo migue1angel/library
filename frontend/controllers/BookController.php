@@ -2,7 +2,9 @@
 
 namespace frontend\controllers;
 
+use common\models\Author;
 use common\models\Book;
+use common\models\Category;
 use frontend\models\BookSearch;
 use Yii;
 use yii\filters\AccessControl;
@@ -75,6 +77,9 @@ class BookController extends Controller
     {
         $model = new Book();
 
+        $authors = Author::find()->select(['name', 'id'])->indexBy('id')->column();
+        $categories = Category::find()->select(['name', 'id'])->indexBy('id')->column();
+
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
             // Redirige al detalle para reforzar el flujo clásico del CRUD.
             return $this->redirect(['view', 'id' => $model->id]);
@@ -82,6 +87,8 @@ class BookController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+            'authors' => $authors,
+            'categories' => $categories,
         ]);
     }
 
@@ -93,12 +100,17 @@ class BookController extends Controller
     {
         $model = $this->findModel($id);
 
+        $authors = Author::find()->select(['name', 'id'])->indexBy('id')->column();
+        $categories = Category::find()->select(['name', 'id'])->indexBy('id')->column();
+
         if ($model->load(Yii::$app->request->post()) && $model->save()) {
             return $this->redirect(['view', 'id' => $model->id]);
         }
 
         return $this->render('update', [
             'model' => $model,
+            'authors' => $authors,
+            'categories' => $categories,
         ]);
     }
 

@@ -14,5 +14,7 @@ $this->title = 'Update Book: ' . $model->title;
     <?php // Mismo partial que create.php para evitar duplicar campos. ?>
     <?= $this->render('_form', [
         'model' => $model,
+        'authors' => $authors,
+        'categories' => $categories,
     ]) ?>
 </div>

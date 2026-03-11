@@ -22,7 +22,21 @@ $this->title = 'Books';
         'columns' => [
             'id',
             'title',
-            'author',
+            'isbn',
+            [
+                'label' => 'Author',
+                'value' => static function (Book $model) {
+                    return $model->author->name ?? '';
+                },
+            ],
+            [
+                'label' => 'Category',
+                'value' => static function (Book $model) {
+                    return $model->category->name ?? '';
+                },
+            ],
+            'price:currency',
+            'stock',
             'published_at:date',
             [
                 'attribute' => 'status',

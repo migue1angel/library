@@ -14,5 +14,7 @@ $this->title = 'Create Book';
     <?php // Reutilizamos el mismo formulario parcial para mantener consistencia con update. ?>
     <?= $this->render('_form', [
         'model' => $model,
+        'authors' => $authors,
+        'categories' => $categories,
     ]) ?>
 </div>

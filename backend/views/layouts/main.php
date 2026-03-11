@@ -35,7 +35,13 @@ AppAsset::register($this);
         ],
     ]);
     $menuItems = [
-        ['label' => 'Home', 'url' => ['/site/index']],
+        ['label' => 'Dashboard', 'url' => ['/site/index']],
+        ['label' => 'Books', 'url' => ['/book/index']],
+        ['label' => 'Authors', 'url' => ['/author/index']],
+        ['label' => 'Categories', 'url' => ['/category/index']],
+        ['label' => 'Orders', 'url' => ['/order/index']],
+        ['label' => 'Reports', 'url' => ['/report/index']],
+        ['label' => 'Users', 'url' => ['/user/index']],
     ];
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Login', 'url' => ['/site/login']];

@@ -12,5 +12,8 @@ return [
         'cache' => [
             'class' => \yii\caching\FileCache::class, // Cache básica descrita en "Caching Data".
         ],
+        'authManager' => [
+            'class' => \yii\rbac\DbManager::class,
+        ],
     ],
 ];

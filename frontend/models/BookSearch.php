@@ -12,11 +12,14 @@ use yii\data\ActiveDataProvider;
  */
 class BookSearch extends Book
 {
+    public ?string $author_name = null;
+    public ?string $category_name = null;
+
     public function rules(): array
     {
         return [
-            [['id', 'status'], 'integer'],
-            [['title', 'author', 'published_at'], 'safe'],
+            [['id', 'status', 'author_id', 'category_id'], 'integer'],
+            [['title', 'isbn', 'published_at', 'author_name', 'category_name'], 'safe'],
         ];
     }
 
@@ -33,7 +36,7 @@ class BookSearch extends Book
     public function search(array $params): ActiveDataProvider
     {
         // Query base; se enriquecerá con filtros más abajo.
-        $query = Book::find();
+        $query = Book::find()->notDeleted()->joinWith(['author', 'category']);
 
         // ActiveDataProvider implementa el patrón descrito en "Data Providers": lista modelos + paginación.
         $dataProvider = new ActiveDataProvider([
@@ -44,6 +47,10 @@ class BookSearch extends Book
 
         $this->load($params);
 
+        if ($this->status === null) {
+            $query->active();
+        }
+
         if (!$this->validate()) {
             $query->where('0=1'); // Evita mostrar resultados cuando el filtro es inválido.
             return $dataProvider;
@@ -52,11 +59,15 @@ class BookSearch extends Book
         $query->andFilterWhere([
             'id' => $this->id,
             'status' => $this->status,
+            'author_id' => $this->author_id,
+            'category_id' => $this->category_id,
             'published_at' => $this->published_at,
         ]);
 
         $query->andFilterWhere(['like', 'title', $this->title])
-            ->andFilterWhere(['like', 'author', $this->author]); // Filtros parciales para búsquedas rápidas.
+            ->andFilterWhere(['like', 'isbn', $this->isbn])
+            ->andFilterWhere(['like', '{{%authors}}.name', $this->author_name])
+            ->andFilterWhere(['like', '{{%categories}}.name', $this->category_name]);
 
         return $dataProvider;
     }

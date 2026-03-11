@@ -5,6 +5,7 @@
 
 use common\widgets\Alert;
 use frontend\assets\AppAsset;
+use frontend\models\Cart;
 use yii\bootstrap5\Breadcrumbs;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
@@ -34,12 +35,18 @@ AppAsset::register($this);
             'class' => 'navbar navbar-expand-md navbar-dark bg-dark fixed-top',
         ],
     ]);
+    $cart = new Cart();
+    $cartLabel = $cart->getCount() > 0 ? 'Cart (' . $cart->getCount() . ')' : 'Cart';
     $menuItems = [
         ['label' => 'Home', 'url' => ['/site/index']],
-        ['label' => 'Books', 'url' => ['/book/index']], // Entrada directa al CRUD recién creado.
+        ['label' => 'Catalog', 'url' => ['/catalog/index']],
+        ['label' => $cartLabel, 'url' => ['/cart/index']],
         ['label' => 'About', 'url' => ['/site/about']],
         ['label' => 'Contact', 'url' => ['/site/contact']],
     ];
+    if (!Yii::$app->user->isGuest) {
+        $menuItems[] = ['label' => 'My Orders', 'url' => ['/profile/index']];
+    }
     if (Yii::$app->user->isGuest) {
         $menuItems[] = ['label' => 'Signup', 'url' => ['/site/signup']];
     }

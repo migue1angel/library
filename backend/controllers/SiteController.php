@@ -2,7 +2,10 @@
 
 namespace backend\controllers;
 
+use common\models\Book;
 use common\models\LoginForm;
+use common\models\Order;
+use common\models\User;
 use Yii;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
@@ -62,7 +65,19 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $totalOrders = Order::find()->count();
+        $totalUsers = User::find()->count();
+        $totalBooks = Book::find()->count();
+        $pendingOrders = Order::find()->where(['status' => Order::STATUS_PENDING])->count();
+        $lowStock = Book::find()->lowStock(5)->count();
+
+        return $this->render('index', [
+            'totalOrders' => $totalOrders,
+            'totalUsers' => $totalUsers,
+            'totalBooks' => $totalBooks,
+            'pendingOrders' => $pendingOrders,
+            'lowStock' => $lowStock,
+        ]);
     }
 
     /**

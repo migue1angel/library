@@ -4,17 +4,30 @@ namespace common\models;
 
 use yii\behaviors\TimestampBehavior;
 use yii\db\ActiveRecord;
+use Yii;
+use common\models\query\BookQuery;
+use common\models\OrderItem;
 
 /**
  * Book ActiveRecord.
  *
  * @property int $id
  * @property string $title
- * @property string $author
+ * @property string $isbn
+ * @property float $price
+ * @property int $stock
+ * @property int $author_id
+ * @property int $category_id
+ * @property string|null $cover_image
+ * @property string|null $description
  * @property string|null $published_at
  * @property int $status
  * @property int $created_at
  * @property int $updated_at
+ *
+ * @property Author $author
+ * @property Category $category
+ * @property Review[] $reviews
  */
 class Book extends ActiveRecord
 {
@@ -43,6 +56,7 @@ class Book extends ActiveRecord
         // Auto-fill created_at / updated_at on every save.
         return [
             TimestampBehavior::class,
+            \common\behaviors\SoftDeleteBehavior::class
         ];
     }
 
@@ -54,12 +68,20 @@ class Book extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['title', 'author'], 'required'], // Core metadata must be supplied.
+            [['title', 'isbn', 'price', 'stock', 'author_id', 'category_id'], 'required'],
             [['published_at'], 'date', 'format' => 'php:Y-m-d'],
             [['published_at'], 'default', 'value' => null],
+            [['description'], 'string'],
+            [['price'], 'number', 'min' => 0],
+            [['stock', 'author_id', 'category_id', 'status'], 'integer', 'min' => 0],
             [['status'], 'default', 'value' => self::STATUS_ACTIVE],
             [['status'], 'in', 'range' => array_keys(self::statusList())],
-            [['title', 'author'], 'string', 'max' => 255],
+            [['title'], 'string', 'max' => 255],
+            [['isbn'], 'string', 'max' => 32],
+            [['isbn'], 'unique'],
+            [['cover_image'], 'string', 'max' => 255],
+            [['author_id'], 'exist', 'skipOnError' => true, 'targetClass' => Author::class, 'targetAttribute' => ['author_id' => 'id']],
+            [['category_id'], 'exist', 'skipOnError' => true, 'targetClass' => Category::class, 'targetAttribute' => ['category_id' => 'id']],
         ];
     }
 
@@ -72,7 +94,13 @@ class Book extends ActiveRecord
         return [
             'id' => 'ID',
             'title' => 'Title',
-            'author' => 'Author',
+            'isbn' => 'ISBN',
+            'price' => 'Price',
+            'stock' => 'Stock',
+            'author_id' => 'Author',
+            'category_id' => 'Category',
+            'cover_image' => 'Cover Image',
+            'description' => 'Description',
             'published_at' => 'Published At',
             'status' => 'Status',
             'created_at' => 'Created At',
@@ -96,5 +124,64 @@ class Book extends ActiveRecord
     {
         // Helper for GridView/DetailView so templates stay clean.
         return self::statusList()[$this->status] ?? 'Unknown';
+    }
+
+    public function getAuthor()
+    {
+        return $this->hasOne(Author::class, ['id' => 'author_id']);
+    }
+
+    public function getCategory()
+    {
+        return $this->hasOne(Category::class, ['id' => 'category_id']);
+    }
+
+    public function getReviews()
+    {
+        return $this->hasMany(Review::class, ['book_id' => 'id'])->orderBy(['created_at' => SORT_DESC]);
+    }
+
+    public function getAverageRating(): float
+    {
+        $average = $this->getReviews()->average('rating');
+        return $average === null ? 0.0 : (float)$average;
+    }
+
+    public static function find(): BookQuery
+    {
+        return new BookQuery(static::class);
+    }
+
+    public function beforeDelete(): bool
+    {
+        if (!parent::beforeDelete()) {
+            return false;
+        }
+
+        $hasOrders = OrderItem::find()
+            ->where(['book_id' => $this->id])
+            ->exists();
+        if ($hasOrders) {
+            $this->addError('id', 'Cannot delete book with existing orders');
+            return false;
+        }
+
+        return true;
+    }
+
+    public function afterDelete(): void
+    {
+        parent::afterDelete(); //llama al after delete de la clase padre Active record y dispara el evento para que los handlers o behaviors lo puedan detectar
+        Yii::warning("Book {$this->title} with id {$this->id } has been deleted", 'Book');
+    }
+
+    public function beforeSave($insert): bool
+    {
+        if (!parent::beforeSave($insert)) {
+            return false;
+        }
+
+        $this->isbn = preg_replace('/[\s\-]/', '', $this->isbn);
+        return true;
     }
 }
