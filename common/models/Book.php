@@ -31,6 +31,10 @@ use common\models\OrderItem;
  */
 class Book extends ActiveRecord
 {
+    public const SCENARIO_CREATE = 'create';
+    public const SCENARIO_UPDATE = 'update';
+    public const SCENARIO_ADMIN = 'admin';
+
     // Explicit states to avoid magic numbers inside forms and grids.
     public const STATUS_INACTIVE = 0;
     public const STATUS_ACTIVE = 1;
@@ -44,6 +48,15 @@ class Book extends ActiveRecord
     {
         // Table alias notation keeps compatibility if a prefix is configured.
         return '{{%books}}';
+    }
+
+    public function scenarios(): array
+    {
+        return [
+            self::SCENARIO_CREATE => ['title', 'isbn', 'price', 'stock', 'author_id', 'category_id', 'cover_image', 'description', 'published_at'],
+            self::SCENARIO_UPDATE => ['title', 'price', 'stock', 'cover_image', 'description', 'published_at'],
+            self::SCENARIO_ADMIN => ['title', 'isbn', 'price', 'stock', 'author_id', 'category_id', 'cover_image', 'description', 'published_at', 'status'],
+        ];
     }
 
     /**
@@ -68,7 +81,7 @@ class Book extends ActiveRecord
     public function rules(): array
     {
         return [
-            [['title', 'isbn', 'price', 'stock', 'author_id', 'category_id'], 'required'],
+            [['title', 'price', 'stock', 'author_id', 'category_id'], 'required'],
             [['published_at'], 'date', 'format' => 'php:Y-m-d'],
             [['published_at'], 'default', 'value' => null],
             [['description'], 'string'],
@@ -77,6 +90,7 @@ class Book extends ActiveRecord
             [['status'], 'default', 'value' => self::STATUS_ACTIVE],
             [['status'], 'in', 'range' => array_keys(self::statusList())],
             [['title'], 'string', 'max' => 255],
+            [['isbn'], 'required', 'on' => self::SCENARIO_CREATE],
             [['isbn'], 'string', 'max' => 32],
             [['isbn'], 'unique'],
             [['cover_image'], 'string', 'max' => 255],

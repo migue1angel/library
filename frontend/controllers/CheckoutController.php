@@ -61,9 +61,6 @@ class CheckoutController extends Controller
 
                 foreach ($cart->getItems() as $item) {
                     $book = Book::findOne($item->book->id);
-                    if ($book === null || $book->stock < $item->quantity) {
-                        throw new ServerErrorHttpException('Stock not available for all items.');
-                    }
 
                     $orderItem = new OrderItem();
                     $orderItem->order_id = $order->id;
@@ -72,7 +69,7 @@ class CheckoutController extends Controller
                     $orderItem->unit_price = $book->price;
                     $orderItem->line_total = $item->getLineTotal();
                     if (!$orderItem->save()) {
-                        throw new ServerErrorHttpException('Unable to save order items.');
+                        throw new \RuntimeException(implode(', ', $orderItem->getFirstErrors()));
                     }
 
                     $book->stock -= $item->quantity;

@@ -4,7 +4,9 @@ namespace backend\controllers;
 
 use backend\models\OrderSearch;
 use common\models\Order;
+use common\models\OrderItem;
 use Yii;
+use yii\db\Exception;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
@@ -48,6 +50,48 @@ class OrderController extends Controller
     {
         return $this->render('view', [
             'model' => $this->findModel($id),
+        ]);
+    }
+
+    public function actionCreate()
+    {
+        $order = new Order();
+        $items = [new OrderItem()];
+
+        if (Yii::$app->request->isPost) {
+            $order->load(Yii::$app->request->post());
+            $items = [];
+            $postOrderItems = Yii::$app->request->post('OrderItem');
+            foreach ($postOrderItems as $i => $data) {
+                $items[$i] = new OrderItem();
+            }
+            OrderItem::loadMultiple($items, Yii::$app->request->post());
+            $orderValid = $order->validate();
+            $itemsValid = OrderItem::validateMultiple($items);
+
+            if ($orderValid && $itemsValid) {
+                $transaction = Yii::$app->db->beginTransaction();
+                try {
+                    if (!$order->save()) {
+                        throw  new \RuntimeException(('Failed to save order'));
+                    }
+                    foreach ($items as $item) {
+                        $item->order_id = $order->id;
+                        if (!$item->save()) {
+                            throw  new \RuntimeException(('Failed to save order item'));
+                        }
+                    }
+                    $transaction->commit();
+                    return $this->redirect(['view', 'id' => $order->id]);
+                } catch (\Throwable $e) {
+                    $transaction->rollBack();
+                    throw $e;
+                }
+            }
+        }
+        return $this->render('create', [
+            'order' => $order,
+            'items' => $items
         ]);
     }
 

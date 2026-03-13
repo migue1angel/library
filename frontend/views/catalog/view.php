@@ -2,6 +2,7 @@
 
 /** @var yii\web\View $this */
 /** @var common\models\Book $model */
+
 /** @var frontend\models\ReviewForm $reviewForm */
 
 use yii\bootstrap5\ActiveForm;
@@ -12,8 +13,8 @@ $this->params['breadcrumbs'][] = ['label' => 'Catalog', 'url' => ['index']];
 $this->params['breadcrumbs'][] = $this->title;
 
 $cover = $model->cover_image
-    ? Html::img($model->cover_image, ['class' => 'img-fluid rounded', 'alt' => $model->title])
-    : Html::tag('div', 'No Cover', ['class' => 'bg-light text-center py-5 rounded']);
+        ? Html::img($model->cover_image, ['class' => 'img-fluid rounded', 'alt' => $model->title])
+        : Html::tag('div', 'No Cover', ['class' => 'bg-light text-center py-5 rounded']);
 ?>
 <div class="catalog-view">
     <div class="row g-4">
@@ -22,7 +23,8 @@ $cover = $model->cover_image
         </div>
         <div class="col-md-8">
             <h1 class="h3"><?= Html::encode($model->title) ?></h1>
-            <p class="text-muted"><?= Html::encode($model->author->name ?? 'Unknown') ?> · <?= Html::encode($model->category->name ?? '') ?></p>
+            <p class="text-muted"><?= Html::encode($model->author->name ?? 'Unknown') ?>
+                · <?= Html::encode($model->category->name ?? '') ?></p>
             <div class="mb-3">
                 <span class="h4 fw-bold">$<?= number_format($model->price, 2) ?></span>
                 <span class="ms-3 text-warning">★ <?= number_format($model->averageRating, 1) ?></span>
@@ -36,7 +38,7 @@ $cover = $model->cover_image
                 <?= Html::a('Back to Catalog', ['index'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>
             <div class="mt-3 text-muted small">
-                ISBN: <?= Html::encode($model->isbn) ?> · Stock: <?= Html::encode((string) $model->stock) ?>
+                ISBN: <?= Html::encode($model->isbn) ?> · <b> Stock: <?= Html::encode((string)$model->stock) ?></b>
             </div>
         </div>
     </div>
@@ -50,11 +52,11 @@ $cover = $model->cover_image
             <div class="row g-3">
                 <div class="col-md-2">
                     <?= $form->field($reviewForm, 'rating')->dropDownList([
-                        5 => '5 - Excellent',
-                        4 => '4 - Good',
-                        3 => '3 - OK',
-                        2 => '2 - Poor',
-                        1 => '1 - Bad',
+                            5 => '5 - Excellent',
+                            4 => '4 - Good',
+                            3 => '3 - OK',
+                            2 => '2 - Poor',
+                            1 => '1 - Bad',
                     ]) ?>
                 </div>
                 <div class="col-md-10">
@@ -73,7 +75,7 @@ $cover = $model->cover_image
                     <div class="border rounded p-3 mb-3">
                         <div class="d-flex justify-content-between">
                             <strong><?= Html::encode($review->user->username ?? 'Guest') ?></strong>
-                            <span class="text-warning">★ <?= Html::encode((string) $review->rating) ?></span>
+                            <span class="text-warning">★ <?= Html::encode((string)$review->rating) ?></span>
                         </div>
                         <p class="mb-1"><?= Html::encode($review->comment) ?></p>
                         <small class="text-muted"><?= Yii::$app->formatter->asDatetime($review->created_at) ?></small>

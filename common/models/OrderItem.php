@@ -2,6 +2,7 @@
 
 namespace common\models;
 
+use common\validators\StockValidator;
 use yii\db\ActiveRecord;
 
 /**
@@ -31,6 +32,7 @@ class OrderItem extends ActiveRecord
             [['order_id', 'book_id', 'quantity'], 'integer'],
             [['unit_price', 'line_total'], 'number', 'min' => 0],
             [['quantity'], 'integer', 'min' => 1],
+            [['quantity'], StockValidator::class],
             [['order_id'], 'exist', 'skipOnError' => true, 'targetClass' => Order::class, 'targetAttribute' => ['order_id' => 'id']],
             [['book_id'], 'exist', 'skipOnError' => true, 'targetClass' => Book::class, 'targetAttribute' => ['book_id' => 'id']],
         ];

@@ -55,7 +55,7 @@ class BookController extends Controller
 
     public function actionCreate()
     {
-        $model = new Book();
+        $model = new Book(['scenario' => Book::SCENARIO_CREATE]);
         $authors = Author::find()->select(['name', 'id'])->indexBy('id')->column();
         $categories = Category::find()->select(['name', 'id'])->indexBy('id')->column();
 
@@ -73,6 +73,12 @@ class BookController extends Controller
     public function actionUpdate(int $id)
     {
         $model = $this->findModel($id);
+        if (Yii::$app->user->can('admin')) {
+            $model->scenario = Book::SCENARIO_ADMIN;
+        } else {
+            $model->scenario = Book::SCENARIO_UPDATE;
+        }
+
         $authors = Author::find()->select(['name', 'id'])->indexBy('id')->column();
         $categories = Category::find()->select(['name', 'id'])->indexBy('id')->column();
 

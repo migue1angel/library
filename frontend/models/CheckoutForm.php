@@ -15,6 +15,7 @@ class CheckoutForm extends Model
     public string $shipping_postal_code = '';
     public string $shipping_country = '';
     public string $payment_method = '';
+    public string $card_number = '';
 
     public function rules(): array
     {
@@ -30,6 +31,13 @@ class CheckoutForm extends Model
                     'payment_method',
                 ],
                 'required',
+            ],
+            ['card_number', 'required',
+                'when' => function ($model) {
+                    return $model->payment_method == 'card';
+                },
+                'whenClient' => "function (attribute, value){
+                return $('#checkoutform-payment_method').val() === 'card'}"
             ],
             [['shipping_address2', 'shipping_state'], 'safe'],
             [['shipping_name', 'shipping_address1', 'shipping_address2'], 'string', 'max' => 255],

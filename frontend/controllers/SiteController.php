@@ -78,6 +78,7 @@ class SiteController extends Controller
     {
         $latestBooks = Book::find()
             ->active()
+            ->notDeleted()
             ->orderBy(['created_at' => SORT_DESC])
             ->limit(6)
             ->all();
